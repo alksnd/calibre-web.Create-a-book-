@@ -37,14 +37,38 @@ function handleResponse (data) {
     }
 }
 $(".sendbtn-form").click(function() {
+    var email = $(this).data('email');
+    var postData = {csrf_token: $("input[name='csrf_token']").val()};
+    if (email) {
+        postData.email = email;
+    }
     $.ajax({
         method: 'post',
         url: $(this).data('href'),
-        data: {csrf_token: $("input[name='csrf_token']").val()},
+        data: postData,
         success: function (data) {
             handleResponse(data)
         }
     })
+});
+
+$(".anythingllm-send").click(function() {
+    var $btn = $(this);
+    var origHtml = $btn.html();
+    $btn.html('<span class="glyphicon glyphicon-refresh glyphicon-spin"></span> Sending…').prop('disabled', true);
+    $.ajax({
+        method: 'post',
+        url: $btn.data('href'),
+        data: {csrf_token: $("input[name='csrf_token']").val()},
+        success: function (data) {
+            $btn.html(origHtml).prop('disabled', false);
+            handleResponse(data);
+        },
+        error: function () {
+            $btn.html(origHtml).prop('disabled', false);
+            handleResponse([{type: 'danger', message: 'AnythingLLM request failed, please try again.'}]);
+        }
+    });
 });
 
 $(function() {
